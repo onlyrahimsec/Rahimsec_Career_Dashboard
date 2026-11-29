@@ -1,0 +1,5 @@
+# Private backups and notes must never be committed to a public repo
+private/
+career-dashboard-backup-*.json
+*.private.json
+.DS_Store
