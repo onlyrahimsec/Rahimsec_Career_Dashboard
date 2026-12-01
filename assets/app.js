@@ -145,9 +145,10 @@
 
   /* ---------- views ---------- */
   var views = {};
+  var currentView = "overview";
 
   function head(title, sub, actionsHtml) {
-    return '<div class="page-head"><div><h1>' + esc(title) + "</h1>" + (sub ? '<p class="sub">' + sub + "</p>" : "") +
+    return '<div class="page-head"><div><span class="tag">&gt;_ ' + esc(currentView) + '</span><h1>' + esc(title) + "</h1>" + (sub ? '<p class="sub">' + sub + "</p>" : "") +
       "</div><div>" + (actionsHtml || "") + "</div></div>";
   }
   function privateBanner() {
@@ -181,14 +182,14 @@
         '<div class="card stat"><div class="num">' + apps.length + '</div><div class="lbl">Applications sent (' + open.length + ' open)</div></div>' +
         '<div class="card stat"><div class="num">' + interviews.length + '</div><div class="lbl">Interviews and offers</div></div>' +
         '<div class="card stat"><div class="num">' + checked + '<span class="muted" style="font-size:16px">/' + allCompanies().length + '</span></div><div class="lbl">Companies checked</div></div></div>' +
-        '<div class="grid cols-2">' +
+        '<div class="grid cols-2"><div class="stack">' +
         '<div class="card"><h2>Follow-ups due</h2>' + (dueList ? '<ul class="list">' + dueList + "</ul>" : '<p class="muted">Nothing due. Follow-up dates appear here once they pass.</p>') + "</div>" +
+        '<div class="card"><h2>Goals</h2><ul>' + (CD.goals || []).map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul></div></div><div class=\"stack\">" +
         '<div class="card"><h2>Latest log entry</h2>' + (latest ? '<p><strong>Day ' + latest.day + " · " + esc(latest.title) + '</strong><br><span class="muted">' + fmtDate(latest.date) + "</span></p><ul>" +
           latest.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + '</ul><p class="muted">Next: ' + esc(latest.next) + "</p>" : '<p class="muted">No entries yet.</p>') + "</div>" +
-        '<div class="card"><h2>Goals</h2><ul>' + (CD.goals || []).map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul></div>" +
         '<div class="card"><h2>Certificates</h2><ul class="list">' + (CD.certs || []).map(function (c) {
           return '<li><span class="l">' + esc(c.name) + (c.issuer ? ' <span class="muted">' + esc(c.issuer) + "</span>" : "") + '</span><span class="muted date">' + esc(c.date) + "</span></li>";
-        }).join("") + "</ul></div></div>";
+        }).join("") + "</ul></div></div></div>";
     }
   };
 
@@ -487,24 +488,17 @@
     };
     r.readAsText(f); e.target.value = "";
   };
-  $("#btn-theme").onclick = function () {
-    var cur = document.documentElement.dataset.theme;
-    var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
-  };
-
   /* ---------- router ---------- */
   function route() {
     var id = (location.hash || "#overview").slice(1);
     if (!views[id]) id = "overview";
+    currentView = id;
     $("#app").innerHTML = views[id].html();
     if (views[id].after) views[id].after();
     document.querySelectorAll("#nav a").forEach(function (a) {
       if (a.dataset.view === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
-    document.title = "Rahimsec Career Dashboard";
+    document.title = "RahimSec Career Dashboard";
   }
   window.addEventListener("hashchange", function () { route(); window.scrollTo(0, 0); });
   route();

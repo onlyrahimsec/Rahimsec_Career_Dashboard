@@ -3,45 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rahimsec Career Dashboard</title>
-<meta name="description" content="Career dashboard of Md Rahim Rahman: penetration tester. Roadmap, skills, daily log, job tracker and contacts.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<title>RahimSec Career Dashboard</title>
+<meta name="description" content="Career dashboard of Md Rahim Rahman, penetration tester. Roadmap, skills, daily log, job tracker and contacts.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
-<script>
-  // Apply a saved theme before first paint (falls back silently if storage is blocked).
-  try { var t = localStorage.getItem("careerDashboard.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-</script>
 </head>
 <body>
-<div class="shell">
-  <aside class="side">
-    <div class="brand">
-      <span class="mark" aria-hidden="true">R</span>
-      <div><strong>Rahimsec</strong><small>Career dashboard</small></div>
-    </div>
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#overview" aria-label="RahimSec dashboard home">Rahim<em>S</em>ec</a>
     <nav id="nav" aria-label="Sections">
-      <div class="nav-label">Career</div>
       <a href="#overview" data-view="overview">Overview</a>
       <a href="#roadmap" data-view="roadmap">Roadmap</a>
-      <a href="#skills" data-view="skills">Skills and certificates</a>
-      <a href="#log" data-view="log">90-day log</a>
-      <div class="nav-label">Job hunt</div>
-      <div class="nav-note">Saved in this browser only</div>
-      <a href="#tracker" data-view="tracker">Application tracker</a>
+      <a href="#skills" data-view="skills">Skills</a>
+      <a href="#log" data-view="log">90-Day Log</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a href="#tracker" data-view="tracker">Tracker</a>
       <a href="#companies" data-view="companies">Companies</a>
       <a href="#contacts" data-view="contacts">Contacts</a>
-      <div class="nav-label">Reference</div>
+      <span class="sep" aria-hidden="true"></span>
       <a href="#docs" data-view="docs">Procedure</a>
     </nav>
-    <div class="side-foot">
-      <button class="btn block small" id="btn-export" type="button">Export backup</button>
-      <button class="btn block small" id="btn-import" type="button">Import backup</button>
-      <button class="btn block small" id="btn-theme" type="button">Switch theme</button>
+  </div>
+</header>
+
+<main id="app" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <div>
+      <span class="logo">Rahim<em>S</em>ec</span>
+      <p>Career dashboard. Roadmap, skills, daily log and job hunt in one place.</p>
+    </div>
+    <div>
+      <h4>Operations</h4>
+      <div class="foot-links">
+        <a href="#tracker">Application tracker</a>
+        <a href="#companies">Companies</a>
+        <a href="#contacts">Contacts</a>
+      </div>
+    </div>
+    <div>
+      <h4>Your data</h4>
+      <div class="foot-links">
+        <button id="btn-export" type="button">Export backup</button>
+        <button id="btn-import" type="button">Import backup</button>
+        <a href="https://rahimsec.com/" target="_blank" rel="noopener noreferrer">rahimsec.com</a>
+      </div>
       <input type="file" id="file-import" accept="application/json,.json" hidden>
     </div>
-  </aside>
-  <main id="app" tabindex="-1"></main>
-</div>
+  </div>
+  <div class="foot-base"><span>&copy; 2026 RahimSec. Job-hunt data stays in your browser.</span><span>Not public: applications, contacts, notes</span></div>
+</footer>
 
 <dialog id="dlg"><form id="dlg-form"></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
