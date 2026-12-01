@@ -157,7 +157,109 @@
       : '<div class="banner warn">This browser is blocking local storage, so changes will not be kept. Export a backup before leaving.</div>';
   }
 
-  /* Overview */
+  /* Overview = landing page + mission control */
+  var ICON = {
+    target: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+    brief: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="0"/><path d="M9 7V4h6v3M3 13h18"/></svg>',
+    award: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+  };
+  var fx = { raf: 0, timers: [], io: null };
+  function fxStop() {
+    cancelAnimationFrame(fx.raf);
+    fx.timers.forEach(clearTimeout); fx.timers = [];
+    if (fx.io) { fx.io.disconnect(); fx.io = null; }
+  }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function later(fn, ms) { fx.timers.push(setTimeout(fn, ms)); }
+
+  function heroCanvas() {
+    var c = $("#fx"); if (!c) return;
+    var ctx = c.getContext("2d"), chars = "01{}[]<>/$#%&;=+*ABCDEF".split(""), cols, drops, size = 16;
+    function fit() {
+      var r = c.parentNode.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = r.width * dpr; c.height = r.height * dpr; c.style.width = r.width + "px"; c.style.height = r.height + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(r.width / size); drops = [];
+      for (var i = 0; i < cols; i++) drops.push(Math.random() * -40);
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, r.width, r.height);
+    }
+    fit();
+    window.addEventListener("resize", fit, { passive: true });
+    var last = 0;
+    function draw(t) {
+      if (!document.body.contains(c)) { window.removeEventListener("resize", fit); return; }
+      fx.raf = requestAnimationFrame(draw);
+      if (t - last < 60) return; last = t;
+      var w = c.clientWidth, h = c.clientHeight;
+      ctx.fillStyle = "rgba(0,0,0,0.12)"; ctx.fillRect(0, 0, w, h);
+      ctx.font = "13px 'Fira Code', monospace";
+      for (var i = 0; i < cols; i++) {
+        var y = drops[i] * size;
+        ctx.fillStyle = Math.random() > 0.96 ? "rgba(255,255,255,0.9)" : "rgba(175,255,0,0.55)";
+        ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * size, y);
+        if (y > h && Math.random() > 0.975) drops[i] = 0;
+        drops[i] += 0.6;
+      }
+    }
+    if (reduce) { draw(100); cancelAnimationFrame(fx.raf); } else fx.raf = requestAnimationFrame(draw);
+  }
+
+  function typeRoles() {
+    var el = $("#typed"); if (!el) return;
+    var roles = ["Penetration Tester", "Web, API & Cloud Security", "Ethical Hacker", "VAPT Specialist"], r = 0, i = 0, del = false;
+    if (reduce) { el.textContent = roles[0]; return; }
+    (function tick() {
+      if (!document.body.contains(el)) return;
+      var word = roles[r];
+      el.textContent = word.slice(0, i);
+      if (!del && i === word.length) { del = true; return later(tick, 1700); }
+      if (del && i === 0) { del = false; r = (r + 1) % roles.length; return later(tick, 350); }
+      i += del ? -1 : 1;
+      later(tick, del ? 28 : 70);
+    })();
+  }
+
+  function runTerminal(lines) {
+    var box = $("#term"); if (!box) return;
+    if (reduce) { box.innerHTML = lines.map(function (l) { return '<div class="' + l.c + '">' + l.t + "</div>"; }).join(""); return; }
+    var li = 0;
+    (function next() {
+      if (!document.body.contains(box) || li >= lines.length) { if (box) box.insertAdjacentHTML("beforeend", '<div class="p"><span class="caret"></span></div>'); return; }
+      var l = lines[li++], row = document.createElement("div"); row.className = l.c; box.appendChild(row);
+      var k = 0, plain = l.t.replace(/<[^>]+>/g, "");
+      if (l.c.indexOf("out") !== -1) { row.innerHTML = l.t; return later(next, 260); }
+      (function typeCh() {
+        if (!document.body.contains(row)) return;
+        row.textContent = plain.slice(0, ++k);
+        if (k < plain.length) later(typeCh, 22); else { row.innerHTML = l.t; later(next, 320); }
+      })();
+    })();
+  }
+
+  function countUp() {
+    document.querySelectorAll("[data-count]").forEach(function (el) {
+      var to = parseInt(el.dataset.count, 10), start = null;
+      if (reduce || !to) { el.textContent = to; return; }
+      (function step(t) {
+        if (!document.body.contains(el)) return;
+        if (start === null) start = t;
+        var p = Math.min((t - start) / 900, 1);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      })(performance.now());
+    });
+  }
+
+  function reveal() {
+    var els = document.querySelectorAll(".reveal");
+    if (reduce || !("IntersectionObserver" in window)) { els.forEach(function (e) { e.classList.add("in"); }); return; }
+    fx.io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.isIntersecting) { var t = x.target; t.classList.add("in"); fx.io.unobserve(t); setTimeout(function () { t.style.transitionDelay = ""; }, 1000); } });
+    }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+    els.forEach(function (e, i) { e.style.transitionDelay = (i % 4) * 70 + "ms"; fx.io.observe(e); });
+  }
+
   views.overview = {
     html: function () {
       var p = CD.profile || {}, day = dayNumber();
@@ -166,9 +268,10 @@
       var interviews = apps.filter(function (a) { return a.status === "Interview" || a.status === "Offer"; });
       var dueApps = open.filter(function (a) { return isDue(a.followUp, a.status); });
       var dueContacts = store.contacts.filter(function (c) { return c.nextFollowUp && c.nextFollowUp <= todayISO() && c.status !== "Referred me"; });
-      var checked = allCompanies().filter(function (c) { return c.st.status && c.st.status !== "Not started"; }).length;
+      var cs = allCompanies();
+      var checked = cs.filter(function (c) { return c.st.status && c.st.status !== "Not started"; }).length;
       var latest = (CD.log || []).slice().sort(function (a, b) { return b.day - a.day; })[0];
-      var links = (p.links || []).map(function (l) { return link(l.url, l.label); }).join(" · ");
+      var links = (p.links || []).map(function (l) { return link(l.url, l.label); }).join("");
 
       var dueList = dueApps.map(function (a) {
         return '<li><span class="l"><a href="#tracker">' + esc(a.company) + '</a> <span class="muted">' + esc(a.role) + '</span></span><span class="due date">' + fmtDate(a.followUp) + "</span></li>";
@@ -176,20 +279,67 @@
         return '<li><span class="l"><a href="#contacts">' + esc(c.name) + '</a> <span class="muted">' + esc(c.company) + '</span></span><span class="due date">' + fmtDate(c.nextFollowUp) + "</span></li>";
       })).join("");
 
-      return head(p.name || "Career dashboard", esc(p.headline || "") + "<br>" + esc(p.summary || "") + (links ? "<br>" + links : "")) +
-        '<div class="grid cols-4" style="margin-bottom:14px">' +
-        '<div class="card stat"><div class="num">Day ' + day + '<span class="muted" style="font-size:16px">/90</span></div><div class="lbl">' + esc(p.challenge || "90-day challenge") + '</div><div class="bar"><i style="width:' + Math.round(day / 90 * 100) + '%"></i></div></div>' +
-        '<div class="card stat"><div class="num">' + apps.length + '</div><div class="lbl">Applications sent (' + open.length + ' open)</div></div>' +
-        '<div class="card stat"><div class="num">' + interviews.length + '</div><div class="lbl">Interviews and offers</div></div>' +
-        '<div class="card stat"><div class="num">' + checked + '<span class="muted" style="font-size:16px">/' + allCompanies().length + '</span></div><div class="lbl">Companies checked</div></div></div>' +
-        '<div class="grid cols-2"><div class="stack">' +
-        '<div class="card"><h2>Follow-ups due</h2>' + (dueList ? '<ul class="list">' + dueList + "</ul>" : '<p class="muted">Nothing due. Follow-up dates appear here once they pass.</p>') + "</div>" +
-        '<div class="card"><h2>Goals</h2><ul>' + (CD.goals || []).map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul></div></div><div class=\"stack\">" +
-        '<div class="card"><h2>Latest log entry</h2>' + (latest ? '<p><strong>Day ' + latest.day + " · " + esc(latest.title) + '</strong><br><span class="muted">' + fmtDate(latest.date) + "</span></p><ul>" +
-          latest.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + '</ul><p class="muted">Next: ' + esc(latest.next) + "</p>" : '<p class="muted">No entries yet.</p>') + "</div>" +
-        '<div class="card"><h2>Certificates</h2><ul class="list">' + (CD.certs || []).map(function (c) {
-          return '<li><span class="l">' + esc(c.name) + (c.issuer ? ' <span class="muted">' + esc(c.issuer) + "</span>" : "") + '</span><span class="muted date">' + esc(c.date) + "</span></li>";
-        }).join("") + "</ul></div></div></div>";
+      var pillars = [
+        ["01", "Proven impact", "25+ penetration tests across web applications, APIs and networks, with 7+ vulnerabilities reported to development teams and retested to confirm the fixes."],
+        ["02", "Cloud foundation", "AWS Certified Solutions Architect Associate and Cloud Practitioner, both passed in November 2026."],
+        ["03", "Verified credentials", "CEH Master, CEH and CCT from EC-Council, plus ISO/IEC 27001 Lead Auditor and CRTOM."],
+        ["04", "Active practice", "Top 1% globally on TryHackMe, with the Junior Penetration Tester and SOC Level 1 paths completed."]
+      ].map(function (x) {
+        return '<div class="card pillar reveal"><span class="n">' + x[0] + "</span><h3>" + x[1] + "</h3><p>" + x[2] + "</p></div>";
+      }).join("");
+
+      var tool = (CD.skills || []).map(function (g) {
+        return '<div class="card reveal"><h3>' + esc(g.group) + '</h3><div class="chips tight">' + g.items.map(function (i) {
+          return pill(i.name, i.status === "Proven" ? "good" : i.status === "Used" ? "accent" : i.status === "Learning" ? "warn" : "");
+        }).join("") + "</div></div>";
+      }).join("");
+
+      var certs = (CD.certs || []).map(function (c) {
+        return '<div class="card cert reveal"><div class="seal">' + ICON.shield + "</div><h3>" + esc(c.name) + '</h3><div class="kv"><span>Issued by</span><b>' + esc(c.issuer || "-") + '</b></div><div class="kv"><span>Date</span><b>' + esc(c.date || "-") + "</b></div></div>";
+      }).join("");
+
+      return '<section class="hero"><canvas id="fx" aria-hidden="true"></canvas><div class="hero-shade"></div><div class="scan" aria-hidden="true"></div>' +
+        '<div class="hero-in"><div class="hero-copy">' +
+        '<span class="tag live"><i class="pulse"></i>&gt;_ SYSTEM ONLINE</span>' +
+        '<h1 class="hero-name">' + esc(p.name || "Md Rahim Rahman") + "</h1>" +
+        '<div class="hero-role"><span id="typed"></span><span class="caret"></span></div>' +
+        '<p class="hero-lead">Finding the vulnerabilities that matter before attackers do. This dashboard tracks my road to a full-time penetration testing role, from daily progress to every application.</p>' +
+        '<div class="hero-cta"><a class="btn primary" href="#tracker">Open job tracker &rarr;</a><a class="btn" href="#roadmap">View roadmap</a></div>' +
+        '<div class="hero-links">' + links + "</div></div>" +
+        '<div class="hero-side"><div class="term"><div class="term-bar"><i></i><i></i><i></i><span>rahimsec@career:~</span></div><div class="term-body" id="term"></div></div>' +
+        '<div class="mini-row"><div class="card mini"><span class="ic">' + ICON.target + '</span><b>CTF</b><small>Top 1% Global Rank</small></div>' +
+        '<div class="card mini"><span class="ic">' + ICON.brief + '</span><b>Experience</b><small>AppSec | VAPT | Pentest</small></div>' +
+        '<div class="card mini"><span class="ic">' + ICON.award + '</span><b>Certified</b><small>CEH Master | CCT | AWS</small></div></div></div></div>' +
+        '<a class="scroll-hint" href="#mission" aria-label="Scroll down"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></a></section>' +
+
+        '<section class="sec" id="mission"><div class="sec-head reveal"><span class="tag">&gt;_ mission control</span><h2>Where things stand today</h2><p>' + esc(p.challenge || "") + ". Live numbers from this dashboard.</p></div>" +
+        '<div class="grid cols-4">' +
+        '<div class="card stat reveal"><div class="num">Day <span data-count="' + day + '">0</span><span class="muted">/90</span></div><div class="lbl">90-day challenge</div><div class="bar"><i style="width:' + Math.round(day / 90 * 100) + '%"></i></div></div>' +
+        '<div class="card stat reveal"><div class="num" data-count="' + apps.length + '">0</div><div class="lbl">Applications sent (' + open.length + ' open)</div></div>' +
+        '<div class="card stat reveal"><div class="num" data-count="' + interviews.length + '">0</div><div class="lbl">Interviews and offers</div></div>' +
+        '<div class="card stat reveal"><div class="num"><span data-count="' + checked + '">0</span><span class="muted">/' + cs.length + '</span></div><div class="lbl">Companies checked</div></div></div>' +
+        '<div class="grid cols-2" style="margin-top:16px"><div class="stack">' +
+        '<div class="card reveal"><h2>Follow-ups due</h2>' + (dueList ? '<ul class="list">' + dueList + "</ul>" : '<p class="muted">Nothing due. Follow-up dates appear here once they pass.</p>') + "</div>" +
+        '<div class="card reveal"><h2>Goals</h2><ul>' + (CD.goals || []).map(function (g) { return "<li>" + esc(g) + "</li>"; }).join("") + "</ul></div></div>" +
+        '<div class="card reveal"><h2>Latest log entry</h2>' + (latest ? '<p><strong>Day ' + latest.day + " &middot; " + esc(latest.title) + '</strong><br><span class="muted">' + fmtDate(latest.date) + "</span></p><ul>" +
+          latest.did.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + '</ul><p class="muted" style="margin-top:10px">Next: ' + esc(latest.next) + '</p><a class="btn small" href="#log">Open full log</a>' : '<p class="muted">No entries yet.</p>') + "</div></div></section>" +
+
+        '<section class="sec"><div class="sec-head reveal"><span class="tag">&gt;_ expertise</span><h2>Professional expertise</h2><p>Measurable impact through vulnerability identification and strategic risk mitigation.</p></div><div class="grid cols-2">' + pillars + "</div></section>" +
+        '<section class="sec"><div class="sec-head reveal"><span class="tag">&gt;_ toolkit</span><h2>Technical toolkit</h2><p>Green means proven by a certificate or client work. Edit data/skills.js to update.</p></div><div class="grid cols-2">' + tool + "</div></section>" +
+        '<section class="sec"><div class="sec-head reveal"><span class="tag">&gt;_ credentials</span><h2>Certification gallery</h2><p>Industry-recognised credentials validating technical proficiency.</p></div><div class="grid cols-3">' + certs + "</div></section>" +
+        '<section class="cta reveal"><h2>Next move: turn research into conversations</h2><p>Track every company, contact and follow-up in one place.</p><div class="hero-cta" style="justify-content:center"><a class="btn primary" href="#companies">Browse companies</a><a class="btn" href="#contacts">Open contacts</a></div></section>';
+    },
+    after: function () {
+      heroCanvas(); typeRoles();
+      var day = dayNumber();
+      runTerminal([
+        { c: "p", t: '<span class="g">$</span> whoami' },
+        { c: "out", t: "rahimsec &mdash; penetration tester" },
+        { c: "p", t: '<span class="g">$</span> status --challenge' },
+        { c: "out", t: 'Career Crackerz &middot; <span class="g">Day ' + day + "/90</span>" },
+        { c: "p", t: '<span class="g">$</span> ls ./focus' },
+        { c: "out", t: "web&nbsp; api&nbsp; cloud&nbsp; network" }
+      ]);
     }
   };
 
@@ -493,8 +643,12 @@
     var id = (location.hash || "#overview").slice(1);
     if (!views[id]) id = "overview";
     currentView = id;
+    $("#app").className = id === "overview" ? "landing" : "";
+    fxStop();
     $("#app").innerHTML = views[id].html();
+    if (id !== "overview") document.querySelectorAll("#app .card, #app .table-wrap").forEach(function (e) { e.classList.add("reveal"); });
     if (views[id].after) views[id].after();
+    reveal(); countUp();
     document.querySelectorAll("#nav a").forEach(function (a) {
       if (a.dataset.view === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
