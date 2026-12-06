@@ -577,6 +577,22 @@
     }
   };
 
+  /* Sample report */
+  views.report = {
+    html: function () {
+      var f = "assets/sample-report/RahimSec_Sanitised_Pentest_Report.pdf";
+      return head("Sample Report", "A sanitised web application and API penetration test report. All client details are removed, and the client agreed to this use.",
+          '<a class="btn primary" href="' + f + '" target="_blank" rel="noopener">Open PDF</a> <a class="btn" href="' + f + '" download>Download</a>') +
+        '<div class="stack"><div class="card"><h2>What is inside</h2><ul class="steps">' +
+        "<li>Scope, rules of engagement, tools and testing checklist</li>" +
+        "<li>4 detailed findings (3 Critical, 1 High) with CVSS vector, CWE, OWASP mapping, impact, steps, proof of concept and fixes</li>" +
+        "<li>Positive observations, remediation roadmap and raw scan appendix</li>" +
+        "</ul></div>" +
+        '<div class="card"><h2>Preview</h2><iframe src="' + f + '#view=FitH" title="Sanitised pentest report" style="width:100%;height:80vh;border:1px solid var(--line,#333);background:#fff"></iframe>' +
+        '<p class="muted" style="margin-top:10px">If the preview does not load on your phone, use Open PDF.</p></div></div>';
+    }
+  };
+
   /* ---------- actions ---------- */
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-action]");

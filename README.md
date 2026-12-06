@@ -17,6 +17,7 @@ GitHub Pages on a free plan needs a public repository. So **never commit applica
 index.html          page shell and navigation
 assets/style.css    light and dark theme
 assets/app.js       views, forms, storage, backup
+assets/sample-report/  sanitised sample pentest report (PDF)
 data/profile.js     name, links, certificates
 data/skills.js      skills by area and status
 data/roadmap.js     phases and goals
@@ -47,5 +48,5 @@ Export backup in the old browser, then Import backup in the new one. Private dat
 
 ## Rules
 
-- No client names, targets, findings or report details anywhere in the repo.
+- No client names, targets, findings or report details anywhere in the repo. One exception: `assets/sample-report/` holds a fully sanitised sample report that the client agreed could be used in my portfolio.
 - Company list entries are leads, not confirmed openings. Check each careers page.
