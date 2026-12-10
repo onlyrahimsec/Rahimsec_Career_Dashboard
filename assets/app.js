@@ -654,6 +654,46 @@
     };
     r.readAsText(f); e.target.value = "";
   };
+
+  /* Projects: public portfolio of what I built. Data lives in data/projects.js */
+  views.projects = {
+    html: function () {
+      var list = CD.projects || [];
+      var link = function (l) {
+        var ext = l.internal ? "" : ' target="_blank" rel="noopener noreferrer"';
+        return '<a class="btn' + (l.primary ? " primary" : "") + '" href="' + esc(l.url) + '"' + ext + ">" + esc(l.label) + "</a>";
+      };
+      var ul = function (items, cls) {
+        return items.length ? '<ul class="' + (cls || "") + '">' + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "";
+      };
+      var cards = list.map(function (p) {
+        var imgs = (p.images || []).map(function (im) {
+          return '<figure class="proj-fig"><a href="' + esc(im.src) + '" target="_blank" rel="noopener"><img src="' + esc(im.src) + '" alt="' + esc(im.alt) + '" loading="lazy"></a><figcaption>' + esc(im.cap) + "</figcaption></figure>";
+        }).join("");
+        var ch = (p.challenges || []).map(function (c) {
+          return '<li><strong>' + esc(c.p) + '</strong><span class="muted">How I fixed it: ' + esc(c.f) + "</span></li>";
+        }).join("");
+        var out = '<article class="card proj" id="proj-' + esc(p.id) + '">' +
+          '<div class="proj-top"><div><span class="muted proj-kind">' + esc(p.kind) + '</span><h2>' + esc(p.name) + '</h2></div>' +
+          '<div><span class="pill good">' + esc(p.status) + "</span></div></div>" +
+          '<p class="proj-sum">' + esc(p.summary) + "</p>" +
+          '<div class="proj-tags">' + (p.tags || []).map(function (t) { return '<span class="pill">' + esc(t) + "</span>"; }).join("") + "</div>" +
+          '<div class="proj-links">' + (p.links || []).map(link).join("") + "</div>";
+        if (imgs) out += '<div class="proj-figs">' + imgs + "</div>";
+        out += '<div class="proj-cols"><div><h3>Why I built it</h3><p>' + esc(p.why) + "</p></div>" +
+          '<div><h3>What it does</h3>' + ul(p.what || [], "steps") + "</div></div>";
+        if (ch) out += '<h3>Challenges and how I overcame them</h3><ul class="proj-ch">' + ch + "</ul>";
+        if ((p.results || []).length) out += "<h3>What I tested</h3>" + ul(p.results);
+        if ((p.limits || []).length) out += "<h3>Honest limits and next steps</h3>" + ul(p.limits);
+        if (p.about) out += '<p class="muted proj-about">' + esc(p.about) + "</p>";
+        out += '<p class="muted proj-date">Started ' + fmtDate(p.started) + "</p></article>";
+        return out;
+      }).join("");
+      return head("Projects", "Things I built and published as proof of work. Each one says why I built it, what went wrong and what is still missing.") +
+        '<div class="stack">' + (cards || '<div class="card"><p class="muted">No projects yet.</p></div>') + "</div>";
+    }
+  };
+
   /* ---------- router ---------- */
   function route() {
     var id = (location.hash || "#overview").slice(1);

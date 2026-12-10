@@ -1,0 +1,73 @@
+// PUBLIC data. One entry per project. Add a new project by copying an entry and editing it.
+window.CD = window.CD || {};
+CD.projects = [
+  {
+    id: "noisediff",
+    name: "NoiseDiff",
+    kind: "Open-source security tool",
+    status: "v0.3.0",
+    started: "2026-12-08",
+    summary: "A noise-aware response differ for BOLA / IDOR testing. It learns which parts of an API response change on their own, hides them, and compares what is left.",
+    tags: ["Python", "BOLA / IDOR", "API security", "Retest", "HAR import", "Open source (MIT)"],
+    why: "Broken object level authorization is number one in the OWASP API Security Top 10. Testing it means comparing what two users get from the same request, but timestamps, request IDs, CSRF tokens and shuffled lists make almost every response look different, so the real leak gets buried. I wanted a tool that removes the noise first. I did not find a popular noise-learning differ made for pentesters, so I built one. I do not claim it is the first of its kind.",
+    what: [
+      "Repeats the owner's request several times and learns which fields change by themselves",
+      "Sends the same request as another user, and optionally with no login, then compares ignoring the noise",
+      "Gives a verdict: likely BOLA, review, blocked, public data, different, invalid or error",
+      "Retest mode compares a new run with an earlier one: fixed, still vulnerable, regressed, still safe",
+      "Reads requests from a browser HAR capture, and has a small local web page with my branding"
+    ],
+    challenges: [
+      { p: "Deciding what counts as noise without hiding real data", f: "Learn noise from repeated owner requests and match list items by an id-like key instead of position." },
+      { p: "A credential leak I found in my own tool: a saved token could be sent as the other user", f: "Authentication headers are always removed from request files and HAR files. Each identity supplies its own. I added tests for it." },
+      { p: "A replayed HAR could repeat a delete request and change real data", f: "HAR import is read-only by default, skips out-of-scope hosts and duplicates, and needs an explicit switch for writes." },
+      { p: "A local web page can be attacked by other websites", f: "It binds to 127.0.0.1 only, needs a random per-run token, checks Host and Origin, and sets a content security policy." },
+      { p: "My practice target crashed on my newest Python", f: "I ran it in Docker, which carries the right library versions, and wrote the fix into the guide." }
+    ],
+    results: [
+      "Built-in lab: likely BOLA found, 5 raw differences of which 4 were learned as noise",
+      "VAmPI, a deliberately vulnerable API: a second user could read the first user's private book",
+      "Retest after switching VAmPI to its secure mode: 1 fixed, 2 still safe",
+      "21 automated tests, run on GitHub for Python 3.9 and 3.12"
+    ],
+    limits: [
+      "Tested on two practice apps so far. Noise learning is proven on my own lab only, because VAmPI has no noisy fields",
+      "It suggests, a human confirms every finding. It checks BOLA only, and it is not a scanner",
+      "Next: a noisy practice app (Juice Shop or crAPI), small usability fixes, and a Burp Suite extension later"
+    ],
+    about: "The idea, the requirements, the safety rules and the testing are mine. The code was written with AI assistance, which is why it comes with automated tests. Authorized testing only.",
+    images: [
+      { src: "assets/projects/noisediff-finding.png", alt: "NoiseDiff finding a broken access control bug on a practice API", cap: "A finding on a practice API. Credentials are hidden." },
+      { src: "assets/projects/noisediff-retest.png", alt: "NoiseDiff retest result: 1 fixed, 2 still safe", cap: "The retest after the fix: 1 fixed, 2 still safe." }
+    ],
+    links: [
+      { label: "GitHub repo", url: "https://github.com/onlyrahimsec/noisediff", primary: true },
+      { label: "Release v0.3.0", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.0" },
+      { label: "Beginner's guide (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Beginner_Guide.pdf" },
+      { label: "Send feedback", url: "https://github.com/onlyrahimsec/noisediff/issues" }
+    ]
+  },
+  {
+    id: "sample-report",
+    name: "Sanitised Pentest Report",
+    kind: "Penetration test report",
+    status: "Published",
+    started: "2026-12-06",
+    summary: "A sanitised web application and API penetration test report. All client details are removed, and the client agreed to this use.",
+    tags: ["Web app", "API", "Reporting", "CVSS", "OWASP"],
+    why: "A certificate shows what I studied. A report shows how I find, rate and explain real problems, so I turned one of my own reports into a public sample.",
+    what: [
+      "Scope, rules of engagement, tools and testing checklist",
+      "4 detailed findings (3 Critical, 1 High) with CVSS vector, CWE, OWASP mapping, impact, steps, proof of concept and fixes",
+      "Positive observations, remediation roadmap and raw scan appendix"
+    ],
+    challenges: [],
+    results: [],
+    limits: [],
+    about: "",
+    images: [],
+    links: [
+      { label: "Open the report page", url: "#report", primary: true, internal: true }
+    ]
+  }
+];
