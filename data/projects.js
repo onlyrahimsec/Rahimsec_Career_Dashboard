@@ -5,7 +5,7 @@ CD.projects = [
     id: "noisediff",
     name: "NoiseDiff",
     kind: "Open-source security tool",
-    status: "v0.3.0",
+    status: "v0.3.1",
     started: "2026-12-08",
     summary: "A noise-aware response differ for BOLA / IDOR testing. It learns which parts of an API response change on their own, hides them, and compares what is left.",
     tags: ["Python", "BOLA / IDOR", "API security", "Retest", "HAR import", "Open source (MIT)"],
@@ -43,7 +43,7 @@ CD.projects = [
     ],
     links: [
       { label: "GitHub repo", url: "https://github.com/onlyrahimsec/noisediff", primary: true },
-      { label: "Release v0.3.0", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.0" },
+      { label: "Release v0.3.1", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.1" },
       { label: "Beginner's guide (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Beginner_Guide.pdf" },
       { label: "Send feedback", url: "https://github.com/onlyrahimsec/noisediff/issues" }
     ]
