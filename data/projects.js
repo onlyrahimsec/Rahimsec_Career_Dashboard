@@ -28,10 +28,11 @@ CD.projects = [
       "Built-in lab: likely BOLA found, 5 raw differences of which 4 were learned as noise",
       "VAmPI, a deliberately vulnerable API: a second user could read the first user's private book",
       "Retest after switching VAmPI to its secure mode: 1 fixed, 2 still safe",
-      "21 automated tests, run on GitHub for Python 3.9 and 3.12"
+      "OWASP Juice Shop (a noisier app): likely BOLA found on the basket endpoint, where a second user received the first user's basket, and 5 public endpoints were correctly marked as public data",
+      "23 automated tests, run on GitHub for Python 3.9 and 3.12"
     ],
     limits: [
-      "Tested on two practice apps so far. Noise learning is proven on my own lab only, because VAmPI has no noisy fields",
+      "Tested on three practice apps so far. Noise learning is proven on my own lab only, because VAmPI and the Juice Shop basket endpoint have no noisy fields",
       "It suggests, a human confirms every finding. It checks BOLA only, and it is not a scanner",
       "Next: a noisy practice app (Juice Shop or crAPI), small usability fixes, and a Burp Suite extension later"
     ],
