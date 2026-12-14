@@ -5,7 +5,7 @@ CD.projects = [
     id: "noisediff",
     name: "NoiseDiff",
     kind: "Open-source security tool",
-    status: "v0.3.1",
+    status: "v0.3.2",
     started: "2026-12-08",
     summary: "A noise-aware response differ for BOLA / IDOR testing. It learns which parts of an API response change on their own, hides them, and compares what is left.",
     tags: ["Python", "BOLA / IDOR", "API security", "Retest", "HAR import", "Open source (MIT)"],
@@ -22,19 +22,21 @@ CD.projects = [
       { p: "A credential leak I found in my own tool: a saved token could be sent as the other user", f: "Authentication headers are always removed from request files and HAR files. Each identity supplies its own. I added tests for it." },
       { p: "A replayed HAR could repeat a delete request and change real data", f: "HAR import is read-only by default, skips out-of-scope hosts and duplicates, and needs an explicit switch for writes." },
       { p: "A local web page can be attacked by other websites", f: "It binds to 127.0.0.1 only, needs a random per-run token, checks Host and Origin, and sets a content security policy." },
-      { p: "My practice target crashed on my newest Python", f: "I ran it in Docker, which carries the right library versions, and wrote the fix into the guide." }
+      { p: "My practice target crashed on my newest Python", f: "I ran it in Docker, which carries the right library versions, and wrote the fix into the guide." },
+      { p: "I pasted my own token in the wrong format twice while testing (cache headers caused a false 304, then a token split over three lines caused a false 401)", f: "v0.3.1 stops replaying cache headers and explains a 304. v0.3.2 lets you paste only the token, joins a token split over lines, and stops with a clear error on a bad credential line." }
     ],
     results: [
       "Built-in lab: likely BOLA found, 5 raw differences of which 4 were learned as noise",
       "VAmPI, a deliberately vulnerable API: a second user could read the first user's private book",
       "Retest after switching VAmPI to its secure mode: 1 fixed, 2 still safe",
       "OWASP Juice Shop (a noisier app): likely BOLA found on the basket endpoint, where a second user received the first user's basket, and 5 public endpoints were correctly marked as public data",
-      "23 automated tests, run on GitHub for Python 3.9 and 3.12"
+      "OWASP crAPI: a second BOLA found, one user's token read another user's vehicle location, email and name, confirmed by hand",
+      "27 automated tests, run on GitHub for Python 3.9 and 3.12"
     ],
     limits: [
-      "Tested on three practice apps so far. Noise learning is proven on my own lab only, because VAmPI and the Juice Shop basket endpoint have no noisy fields",
+      "Tested on four practice apps so far. Noise learning is proven on my own lab only: VAmPI, the Juice Shop basket endpoint and four checked crAPI endpoints all had no noisy fields",
       "It suggests, a human confirms every finding. It checks BOLA only, and it is not a scanner",
-      "Next: a noisy practice app (Juice Shop or crAPI), small usability fixes, and a Burp Suite extension later"
+      "Next: build a small endpoint of my own with genuinely noisy fields to prove noise learning beyond my own lab, then a Burp Suite extension"
     ],
     about: "The idea, the requirements, the safety rules and the testing are mine. The code was written with AI assistance, which is why it comes with automated tests. Authorized testing only.",
     images: [
@@ -43,7 +45,7 @@ CD.projects = [
     ],
     links: [
       { label: "GitHub repo", url: "https://github.com/onlyrahimsec/noisediff", primary: true },
-      { label: "Release v0.3.1", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.1" },
+      { label: "Release v0.3.2", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.2" },
       { label: "Beginner's guide (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Beginner_Guide.pdf" },
       { label: "Send feedback", url: "https://github.com/onlyrahimsec/noisediff/issues" }
     ]
