@@ -5,7 +5,7 @@ CD.projects = [
     id: "noisediff",
     name: "NoiseDiff",
     kind: "Open-source security tool",
-    status: "v0.3.2",
+    status: "v0.4.0",
     started: "2026-12-08",
     summary: "A noise-aware response differ for BOLA / IDOR testing. It learns which parts of an API response change on their own, hides them, and compares what is left.",
     tags: ["Python", "BOLA / IDOR", "API security", "Retest", "HAR import", "Open source (MIT)"],
@@ -23,7 +23,8 @@ CD.projects = [
       { p: "A replayed HAR could repeat a delete request and change real data", f: "HAR import is read-only by default, skips out-of-scope hosts and duplicates, and needs an explicit switch for writes." },
       { p: "A local web page can be attacked by other websites", f: "It binds to 127.0.0.1 only, needs a random per-run token, checks Host and Origin, and sets a content security policy." },
       { p: "My practice target crashed on my newest Python", f: "I ran it in Docker, which carries the right library versions, and wrote the fix into the guide." },
-      { p: "I pasted my own token in the wrong format twice while testing (cache headers caused a false 304, then a token split over three lines caused a false 401)", f: "v0.3.1 stops replaying cache headers and explains a 304. v0.3.2 lets you paste only the token, joins a token split over lines, and stops with a clear error on a bad credential line." }
+      { p: "I pasted my own token in the wrong format twice while testing (cache headers caused a false 304, then a token split over three lines caused a false 401)", f: "v0.3.1 stops replaying cache headers and explains a 304. v0.3.2 lets you paste only the token, joins a token split over lines, and stops with a clear error on a bad credential line." },
+      { p: "A field that is both user-specific and random (a signed URL) was dropped whole as noise, so a leak hidden inside it would not be caught", f: "v0.4.0 splits a URL-shaped field into its scheme, host, path segments and query parameters, learns noise per part, and compares the stable parts. A deliberately buggy test endpoint proves it now catches the leak." }
     ],
     results: [
       "Built-in lab: likely BOLA found, 5 raw differences of which 4 were learned as noise",
@@ -32,12 +33,13 @@ CD.projects = [
       "OWASP Juice Shop (a noisier app): likely BOLA found on the basket endpoint, where a second user received the first user's basket, and 5 public endpoints were correctly marked as public data",
       "OWASP crAPI: a second BOLA found, one user's token read another user's vehicle location, email and name, confirmed by hand",
       "NoisyLab, a small API I built myself to have genuinely noisy fields: noise correctly learned and ignored, a real BOLA found with the noisy field hidden, and real per-user data correctly left as a difference, not a false BOLA",
-      "27 automated tests, run on GitHub for Python 3.9 and 3.12"
+      "A leak hidden inside a noisy signed URL, missed by v0.3.2, correctly found as likely BOLA after the v0.4.0 fix",
+      "34 automated tests, run on GitHub for Python 3.9 and 3.12"
     ],
     limits: [
-      "A newly found limit: a field that is both user-specific and random (like a signed URL) is currently dropped entirely as noise, so a leak hiding inside that field would not be caught. Field-level diffing for compound noisy values is on the roadmap",
+      "Compound-field decomposition only understands URL-shaped strings so far. A composite value in another shape (base64, a custom delimiter) is still compared as one whole field",
       "It suggests, a human confirms every finding. It checks BOLA only, and it is not a scanner",
-      "Next: decide whether to fix the compound-noisy-field limit or document it clearly, then a Burp Suite extension"
+      "Next: a Burp Suite extension, and more composite-value shapes if I find a real one that needs it"
     ],
     about: "The idea, the requirements, the safety rules and the testing are mine. The code was written with AI assistance, which is why it comes with automated tests. Authorized testing only.",
     images: [
@@ -46,7 +48,7 @@ CD.projects = [
     ],
     links: [
       { label: "GitHub repo", url: "https://github.com/onlyrahimsec/noisediff", primary: true },
-      { label: "Release v0.3.2", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.3.2" },
+      { label: "Release v0.4.0", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.4.0" },
       { label: "Beginner's guide (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Beginner_Guide.pdf" },
       { label: "Send feedback", url: "https://github.com/onlyrahimsec/noisediff/issues" }
     ]
