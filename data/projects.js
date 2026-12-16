@@ -31,12 +31,13 @@ CD.projects = [
       "Retest after switching VAmPI to its secure mode: 1 fixed, 2 still safe",
       "OWASP Juice Shop (a noisier app): likely BOLA found on the basket endpoint, where a second user received the first user's basket, and 5 public endpoints were correctly marked as public data",
       "OWASP crAPI: a second BOLA found, one user's token read another user's vehicle location, email and name, confirmed by hand",
+      "NoisyLab, a small API I built myself to have genuinely noisy fields: noise correctly learned and ignored, a real BOLA found with the noisy field hidden, and real per-user data correctly left as a difference, not a false BOLA",
       "27 automated tests, run on GitHub for Python 3.9 and 3.12"
     ],
     limits: [
-      "Tested on four practice apps so far. Noise learning is proven on my own lab only: VAmPI, the Juice Shop basket endpoint and four checked crAPI endpoints all had no noisy fields",
+      "A newly found limit: a field that is both user-specific and random (like a signed URL) is currently dropped entirely as noise, so a leak hiding inside that field would not be caught. Field-level diffing for compound noisy values is on the roadmap",
       "It suggests, a human confirms every finding. It checks BOLA only, and it is not a scanner",
-      "Next: build a small endpoint of my own with genuinely noisy fields to prove noise learning beyond my own lab, then a Burp Suite extension"
+      "Next: decide whether to fix the compound-noisy-field limit or document it clearly, then a Burp Suite extension"
     ],
     about: "The idea, the requirements, the safety rules and the testing are mine. The code was written with AI assistance, which is why it comes with automated tests. Authorized testing only.",
     images: [
