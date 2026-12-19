@@ -48,6 +48,7 @@ CD.projects = [
     ],
     links: [
       { label: "GitHub repo", url: "https://github.com/onlyrahimsec/noisediff", primary: true },
+      { label: "Case study (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Case_Study.pdf" },
       { label: "Release v0.4.0", url: "https://github.com/onlyrahimsec/noisediff/releases/tag/v0.4.0" },
       { label: "Beginner's guide (PDF)", url: "https://github.com/onlyrahimsec/noisediff/blob/main/docs/NoiseDiff_Beginner_Guide.pdf" },
       { label: "Send feedback", url: "https://github.com/onlyrahimsec/noisediff/issues" }
